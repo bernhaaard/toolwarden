@@ -1,0 +1,71 @@
+{
+  "_comment": "ToolWarden example settings for Claude Code. Copy the hooks block into your real ~/.claude/settings.json (MERGE it — do not overwrite existing hooks). Replace <ABSOLUTE_PATH_TO> with the real absolute path to this repo's tools/claude-code on your machine. JSON has no comments, so the _comment keys are inert documentation you can delete.",
+
+  "_comment_guard": "PreToolUse with an empty matcher sees EVERY tool call — that is what a firewall needs. This is the one non-negotiable hook.",
+
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 <ABSOLUTE_PATH_TO>/tools/claude-code/hooks/guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+
+    "_comment_policy": "SessionStart briefs the agent on the rules up front so it never learns them by getting blocked.",
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 <ABSOLUTE_PATH_TO>/tools/claude-code/hooks/policy.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+
+    "_comment_notify": "OPTIONAL quality-of-life: desktop/terminal notification when the agent needs you or stops. Delete this block if you don't want it.",
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 <ABSOLUTE_PATH_TO>/tools/claude-code/hooks/notify.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 <ABSOLUTE_PATH_TO>/tools/claude-code/hooks/notify.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+
+    "_comment_format": "OPTIONAL quality-of-life: auto-format a file after the agent edits it. Needs the relevant formatter installed. Delete this block if you don't want it.",
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 <ABSOLUTE_PATH_TO>/tools/claude-code/hooks/format-on-save.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node (opencode plugin deps, if a contributor builds locally)
+node_modules/
+dist/
+build/
+
+# OS
+.DS_Store
+
+# Local scratch — never commit
+*.local
+scratch/
+tmp/
+
+# Private denylist for the publish-safety scanner — NEVER commit.
+# Holds your real name / employer / private terms. Copy from .env.example.
+.env
+.env.local

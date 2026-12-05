@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "_comment": "ToolWarden example config for opencode. Merge these keys into your opencode.json (global: ~/.config/opencode/opencode.json, or project root). opencode MERGES configs, so you can keep this minimal. JSON has no comments — delete the _comment keys.",
+
+  "_comment_plugin": "The plugin (plugin/guard.js) is the intelligent layer: it forwards each proposed bash command to the shared Python engine and BLOCKS (throws) on a dangerous verdict. Put guard.js in ~/.config/opencode/plugin/ (global) or .opencode/plugin/ (project), and set TOOLWARDEN_GUARD_PY in your environment to the absolute path of tools/opencode/hooks/guard.py. A local plugin file is auto-loaded by presence — you do not list it here.",
+
+  "_comment_permission": "The declarative permission layer is a second, independent line of defense (and the allow/ask convenience the plugin deliberately leaves alone). Values: allow (no prompt), ask (prompt), deny (block). Last matching pattern wins.",
+  "permission": {
+    "bash": {
+      "*": "ask",
+      "ls *": "allow",
+      "cat *": "allow",
+      "git status": "allow",
+      "git diff*": "allow",
+      "npm run *": "allow",
+      "pnpm *": "allow",
+      "pytest*": "allow",
+      "sudo *": "deny",
+      "rm -rf *": "deny",
+      "* > /dev/sd*": "deny"
+    },
+    "edit": "ask",
+    "webfetch": "ask"
+  }
+}

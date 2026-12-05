@@ -1,0 +1,38 @@
+# ToolWarden hook wiring for OpenAI Codex CLI.
+# Merge the [[hooks.PreToolUse]] block into your ~/.codex/config.toml
+# (or put it in ~/.codex/hooks.json in the equivalent JSON form).
+# Replace <ABSOLUTE_PATH_TO> with the real absolute path to this repo.
+#
+# Verified against OpenAI's Codex docs (learn.chatgpt.com/docs/hooks and
+# /docs/config-file/config-advanced). The matcher is a regex on the tool name;
+# for shell commands Codex uses the tool name "Bash" and the command text lives
+# at tool_input.command — the same shape Claude Code uses, which is why the same
+# core decides it.
+
+[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = 'python3 <ABSOLUTE_PATH_TO>/tools/codex/hooks/guard.py'
+timeout = 10
+
+# ---------------------------------------------------------------------------
+# Optional belt-and-suspenders: a declarative execution-policy rule file gives
+# you a second, independent layer that does not depend on the hook. See
+# ~/.codex/rules/ and `codex execpolicy check`. Example prefix rules:
+#
+#   forbid_rule(pattern = ["sudo"],       justification = "no privilege escalation")
+#   forbid_rule(pattern = ["rm", "-rf"],  justification = "no recursive force delete")
+#   prompt_rule(pattern = ["git", "push"], justification = "review pushes")
+#
+# (Rule DSL is Starlark; most-restrictive wins: forbidden > prompt > allow.)
+# ---------------------------------------------------------------------------
+
+# Recommended baseline sandbox/approval posture (tune to taste). These are
+# Codex's own built-in gates; the hook above is the intelligent layer on top.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false

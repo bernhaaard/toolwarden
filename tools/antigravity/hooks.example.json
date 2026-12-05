@@ -1,0 +1,20 @@
+{
+  "_comment": "ToolWarden hook wiring for Google Antigravity. Place at ~/.gemini/config/hooks.json (global) or .agents/hooks.json (workspace). Replace <ABSOLUTE_PATH_TO> with the real path to this repo. JSON has no comments — delete the _comment keys.",
+
+  "_comment_verify": "IMPORTANT — Antigravity is new and fast-moving. That its Hooks feature exists, runs a PreToolUse hook before execution, reads JSON on stdin, and returns a decision of deny/allow/ask is confirmed from antigravity.google/docs/hooks. The EXACT hooks.json structure and the field carrying the command are NOT byte-confirmed from raw docs. Treat this file as a strong starting point: verify against your installed Antigravity version, and note the guard shell already probes several field names and fails to 'ask' (never open) if it cannot read the command.",
+
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 <ABSOLUTE_PATH_TO>/tools/antigravity/hooks/guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

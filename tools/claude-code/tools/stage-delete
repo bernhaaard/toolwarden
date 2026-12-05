@@ -1,0 +1,73 @@
+#!/bin/sh
+# stage-delete — the sanctioned deletion path, companion to guard.py
+#
+# Moves each path into ~/.guard-staging-YYYY-MM-DD/ instead of deleting it and
+# records it in that directory's MANIFEST.tsv. Nothing is ever destroyed.
+#   restore: mv <staged> <original>   (see MANIFEST.tsv)
+#   purge:   you empty ~/.guard-staging-* yourself, when you are confident
+#
+# Exit: 0 all staged | 1 any refused/failed | 64 usage
+set -u
+
+usage() {
+    printf 'usage: stage-delete <path> [<path> ...]\n' >&2
+    printf 'Moves paths into ~/.guard-staging-%s/ (reversible) instead of rm.\n' \
+        "$(date +%F)" >&2
+    exit 64
+}
+
+[ "$#" -ge 1 ] || usage
+case "$1" in -h|--help) usage ;; esac
+
+STAGE="$HOME/.guard-staging-$(date +%F)"
+MANIFEST="$STAGE/MANIFEST.tsv"
+fail=0
+ok=0
+
+mkdir -p "$STAGE" || {
+    printf 'stage-delete: cannot create %s\n' "$STAGE" >&2
+    exit 1
+}
+
+[ -f "$MANIFEST" ] || printf 'timestamp\toriginal\tstaged\n' > "$MANIFEST"
+
+for target in "$@"; do
+    if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+        printf 'stage-delete: REFUSED: no such path: %s\n' "$target" >&2
+        fail=1
+        continue
+    fi
+    # Resolve to an absolute path so protected-path checks cannot be dodged
+    # with a relative form such as ../../..
+    parent=$(cd "$(dirname "$target")" 2>/dev/null && pwd) || {
+        printf 'stage-delete: REFUSED: cannot resolve parent of %s\n' "$target" >&2
+        fail=1
+        continue
+    }
+    abs="$parent/$(basename "$target")"
+    case "$abs" in
+        "$HOME"|/|/Users|/Users/|/home|/home/|/etc*|/usr*|/bin*|/sbin*|/var*|/opt*|/System*|/Library*|/Applications*|/private*|/dev*)
+            printf 'stage-delete: REFUSED: protected path: %s\n' "$abs" >&2
+            fail=1
+            continue
+            ;;
+    esac
+    base=$(basename "$target")
+    dest="$STAGE/$base"
+    n=1
+    while [ -e "$dest" ]; do
+        dest="$STAGE/$base.$n"
+        n=$((n + 1))
+    done
+    if mv -- "$target" "$dest"; then
+        printf '%s\t%s\t%s\n' "$(date +%FT%T)" "$abs" "$dest" >> "$MANIFEST"
+        printf 'staged: %s -> %s\n' "$target" "$dest"
+        ok=$((ok + 1))
+    else
+        printf 'stage-delete: FAILED to stage %s\n' "$target" >&2
+        fail=1
+    fi
+done
+
+printf 'stage-delete: %d staged, staging dir: %s\n' "$ok" "$STAGE"
+exit "$fail"
