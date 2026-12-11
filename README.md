@@ -2,6 +2,12 @@
 
 **Defense-in-depth guardrails and battle-tested templates for AI coding agents.**
 
+*Battle-tested* here means: the design comes from a guard-hook setup that has run
+in the author's daily agent work since March 2026, and every rule in this repo is
+tested through the classifier — commands go in as text, none is executed. That
+local setup keeps evolving and may be ahead of this repo; an idea moves over only
+after a critical review of how it is best implemented.
+
 Give your coding agent a firewall: a hook that inspects **every** shell command
 *before* it runs and hard-blocks anything that could destroy your data, leak your
 secrets, or wreck your machine — plus the reference templates (agents, skills,
@@ -88,10 +94,12 @@ undecidability limit (Rice's theorem).
 ## How it was hardened
 
 The engine went through **12 rounds of adversarial review** — an agent whose only
-job was to find command strings the guard would wrongly allow. Around **70
-distinct bypasses** were found, verified (by evaluating each string through the
-pure classifier — *never* by running it), fixed, and frozen as permanent test
-fixtures, until a full round found nothing. The corpus in
+job was to find command strings the guard would wrongly allow. The rounds reported
+**72 bypasses** (18, 21, 11, 4, 3, then single digits). Each was verified by
+evaluating the string through the pure classifier — *never* by running it. Every
+one that was still open was fixed and pinned in the test corpus, until a full
+round found nothing. The
+round-by-round record is in [HARDENING-LOG.md](HARDENING-LOG.md); the corpus in
 [`core/test_guard.py`](core/test_guard.py) is that history made executable.
 
 **The honest limit:** this is strong evidence, not proof. No program can decide in

@@ -51,8 +51,9 @@ The engine was put through repeated **adversarial review**: an agent whose only
 job was to find command strings the guard would wrongly allow or wave through. It
 found bypasses; each was verified by evaluating it through `classify()` (never by
 running it), fixed, and added to the corpus as a permanent fixture. This repeated
-until a full round found nothing — around 70 distinct bypasses closed across a
-dozen rounds. Two properties made that safe and honest:
+until a full round found nothing — 72 reported bypasses across twelve rounds (the
+round-by-round record is in [HARDENING-LOG.md](../../HARDENING-LOG.md)). Two
+properties made that safe and honest:
 
 - **Safe**, because every "attack" was a string through a pure function.
 - **Honest**, because finding no bypass in a round is *evidence of exhaustion, not
